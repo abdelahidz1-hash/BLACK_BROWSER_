@@ -3,271 +3,2086 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRAFTLANd FF  </title>
+    <title>متصفح بلس الاحترافي | Pro Dark Browser</title>
     
+    <!-- استدعاء خط كايرو بوزن 300 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@250;300;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600&display=swap" rel="stylesheet">
 
     <style>
-        #welcome-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 15px; text-align: center; }
-        .welcome-banner { background: #000; border: 2px solid transparent; border-radius: 20px; background-image: linear-gradient(#000, #000), linear-gradient(45deg, #ff0000, #ff4500, #ffd700); background-origin: border-box; background-clip: padding-box, border-box; padding: 20px; max-width: 400px; box-shadow: 0 0 20px rgba(255, 69, 0, 0.4), 0 0 10px rgba(255, 215, 0, 0.2); }
-        .welcome-text { color: #fff; font-size: 0.9rem; line-height: 1.5; text-align: justify; font-weight: 280; }
-        .welcome-text b { color: #ffd700; } 
-        .start-btn { margin-top: 20px; background: transparent; border: none; cursor: pointer; transition: 0.3s; display: inline-block; }
-        .start-btn:active { transform: scale(0.95); }
-        .check-icon, .danger-icon, .rocket-icon { width: 14px; height: 14px; vertical-align: middle; margin-left: 5px; }
+        :root {
+            --bg-primary: #09090b;      /* أسود داكن جداً للخلفية الرئيسية */
+            --bg-secondary: #121215;    /* أسود داكن للشريط العلوي */
+            --bg-tertiary: #1c1c21;     /* لون الحقول والأزرار */
+            --bg-hover: #27272e;        /* لون التمرير */
+            --accent-color: #3b82f6;    /* أزرق تقني للتمييز */
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text-primary: #f4f4f5;    /* أبيض ناصع للنصوص */
+            --text-secondary: #a1a1aa;  /* رمادي فاتح للنصوص الثانوية */
+            --border-color: #27272a;    /* لون الحدود الدقيقة */
+        }
 
-        :root { --card-bg: #0a0a0a; --text-color: #ffffff; }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; font-weight: 300; }
-        body { background: #000000; color: var(--text-color); padding-bottom: 60px; }
-        header { display: flex; justify-content: center; align-items: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; background-color: rgba(0, 0, 0, 0.9); backdrop-filter: blur(10px); z-index: 100; }
-        header h1 { font-size: 1rem; letter-spacing: 1px; color: #fff; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        header h1 img { width: 19px; height: 19px; object-fit: contain; }
-        .controls { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
-        #search-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; margin-bottom: 15px; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 300; /* الوزن المطلوب 300 */
+        }
 
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        
-        /* تعديلات تصميم الكارد لتشبه واجهة اللعبة */
-        .app-card { background: #121212; border: 2px solid #2a2a2a; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; transition: 0.2s; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); }
-        .app-icon { width: 100%; height: auto; position: relative; background: #1a1a1a; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
-        .app-icon img { width: 100%; height: auto; object-fit: cover; display: block; }
-        
-        /* شريط المعلومات فوق وتحت الصورة مثل اللعبة */
-        .game-badge { position: absolute; top: 10px; right: 10px; background: #00875a; color: #fff; font-size: 0.75rem; padding: 3px 10px; border-radius: 4px; font-weight: bold; display: none; }
-        .game-info-overlay { background: transparent; border: none; border-radius: 0; padding: 0 0 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
-        .game-title-row { font-size: 1rem; font-weight: 300; color: #fff; text-align: right; }
-        .player-id-row { font-size: 0.75rem; color: #ffffff; text-align: right; font-weight: 300; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-        .player-id-copy { width: 14px; height: 14px; cursor: pointer; filter: invert(1); transition: transform 0.2s ease; display: inline-block; vertical-align: middle; }
-        .player-id-copy:active { transform: scale(0.9); }
-        .game-sub-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #aaa; }
-        .game-stats { display: flex; align-items: center; gap: 5px; color: #ff7700; font-weight: bold; display: none; }
-
-        .app-details h3 { display: none; }
-        .app-description { font-size: 0.8rem; color: #aaa; margin-bottom: 10px; text-align: right; }
-        
-        .progress-box { width: 100%; margin-bottom: 10px; display: none; }
-        .progress-bar-bg { width: 100%; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
-        .progress-fill { height: 100%; background: #ff4500; width: 0%; border-radius: 3px; transition: width 0.1s; }
-        
-        .cod-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; color: #ffffff; font-weight: bold; font-size: 0.85rem; background: #000; padding: 8px 12px; border-radius: 8px; border: 1px solid #333; }
-        .copy-btn { width: 20px; height: 20px; cursor: pointer; filter: invert(1); transition: transform 0.2s ease; display: block; }
-        .copy-btn:active { transform: scale(0.9); }
-        .reactions-group { display: flex; align-items: center; gap: 12px; }
-        .like-btn, .dislike-btn { background: transparent; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; color: #fff; font-size: 0.85rem; transition: transform 0.2s ease; }
-        .like-btn:active, .dislike-btn:active { transform: scale(0.9); }
-        .like-btn img, .dislike-btn img { width: 20px; height: 20px; object-fit: contain; }
-        .btn-download { display: none; }
-        .update-notice { text-align: center; font-size: 1.1rem; margin-top: 30px; color: #fff; text-shadow: 0 0 10px #ff4500; }
-        
-        .ads-container {
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
             display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* الشريط العلوي (شريط المتصفح) */
+        .browser-header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            position: relative;
+        }
+
+        /* مؤشر التحميل (Loading Bar) */
+        .loading-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: transparent;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .loading-bar.active {
+            opacity: 1;
+        }
+
+        .loading-bar-fill {
+            height: 100%;
+            width: 35%;
+            background: linear-gradient(90deg, var(--accent-color), #60a5fa, var(--accent-color));
+            box-shadow: 0 0 10px var(--accent-color);
+            animation: loadingSlide 1.15s infinite ease-in-out;
+        }
+
+        @keyframes loadingSlide {
+            0% {
+                transform: translateX(120%);
+            }
+            100% {
+                transform: translateX(-320%);
+            }
+        }
+
+        /* شعار التطبيق المخصص */
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-left: 8px;
+            border-left: 1px solid var(--border-color);
+            user-select: none;
+        }
+
+        .history-btn {
+            background: transparent;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
             justify-content: center;
-            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 5px;
+        }
+
+        .history-btn:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .history-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: invert(1);
+        }
+
+        /* أزرار التحكم (رجوع، تقدم، تحديث، رئيسية) */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.94);
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 1.75;
+        }
+
+        .nav-btn img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            filter: invert(1);
+        }
+
+        /* شريط البحث والعنوان (Google Search Bar) */
+        .search-container {
+            flex: 0 1 560px;
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 4px 14px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background-color: #16161a;
+        }
+
+        .google-icon {
+            width: 18px;
+            height: 18px;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            padding: 6px 0;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-icon-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .search-icon-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* زر فتح في تبويب جديد في الشريط العلوي */
+        .external-tab-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+            padding: 6px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .external-tab-btn.visible {
+            display: inline-flex;
+        }
+
+        .external-tab-btn:hover {
+            background-color: var(--bg-hover);
+            border-color: var(--accent-color);
+        }
+
+        .external-tab-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: invert(1);
+        }
+
+        /* شريط المفضلة السريع */
+        .bookmarks-bar {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .bookmark-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: var(--bg-secondary);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .bookmark-item:hover {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            background-color: var(--bg-tertiary);
+        }
+
+        .bookmark-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* منطقة العرض الرئيسية */
+        .viewport-container {
+            flex: 1;
+            position: relative;
+            background-color: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* الصفحة الرئيسية الافتراضية للمتصفح */
+        .home-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            background: radial-gradient(circle at center, #141419 0%, #09090b 70%);
+        }
+
+        .home-logo {
+            width: 72px;
+            height: 72px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .home-logo svg {
+            width: 38px;
+            height: 38px;
+            color: var(--accent-color);
+        }
+
+        .home-title {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .home-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            max-width: 450px;
+        }
+
+        /* صندوق البحث المركزي في الصفحة الرئيسية */
+        .center-search-box {
+            width: 100%;
+            max-width: 580px;
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 8px 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .center-search-box:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .center-search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            padding: 8px 12px;
+            outline: none;
+        }
+
+        /* شبكة مربعات إضافة المواقع أسفل شريط البحث المركزي */
+        .quick-sites-grid {
+            width: 100%;
+            max-width: 580px;
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .site-tile {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.2s ease;
+            position: relative;
+            min-height: 62px;
+        }
+
+        .site-tile:hover {
+            background-color: var(--bg-tertiary);
+            border-color: #3f3f46;
+        }
+
+        .site-tile-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            text-align: right;
+        }
+
+        .site-tile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            font-size: 19px;
+            overflow: hidden;
+        }
+
+        .site-tile-icon img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .site-tile-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .site-tile-title {
+            font-size: 13px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .site-tile-url {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .site-tile-placeholder-line {
+            height: 8px;
+            border-radius: 6px;
+            background-color: var(--bg-tertiary);
+            width: 72%;
+        }
+
+        .site-tile-placeholder-line.short {
+            width: 48%;
+            height: 6px;
+        }
+
+        .site-tile-more-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .site-tile-more-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 26px;
+            height: 30px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+
+        .site-tile-more-btn:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .site-tile-menu {
+            position: absolute;
+            top: 34px;
+            left: 0;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+            min-width: 125px;
+            z-index: 40;
+            display: none;
+            flex-direction: column;
+            padding: 4px;
+        }
+
+        .site-tile-menu.open {
+            display: flex;
+        }
+
+        .site-tile-menu button {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 12px;
+            padding: 7px 10px;
+            border-radius: 7px;
+            text-align: right;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .site-tile-menu button:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .site-tile-menu button.danger:hover {
+            color: #f87171;
+        }
+
+        /* واجهة التحميلات الجديدة */
+        .downloads-screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 24px;
+            max-width: 780px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .downloads-screen.active {
+            display: flex;
+        }
+
+        .downloads-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .downloads-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .downloads-title-wrap img {
+            width: 22px;
+            height: 22px;
+            filter: invert(1);
+        }
+
+        .downloads-title-wrap h2 {
+            font-size: 19px;
+            color: var(--text-primary);
+        }
+
+        .downloads-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .downloads-search-row {
+            margin-bottom: 14px;
+        }
+
+        .downloads-search-row input {
+            width: 100%;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            padding: 9px 14px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .downloads-search-row input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .downloads-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .download-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.2s ease;
+        }
+
+        .download-card:hover {
+            border-color: #3f3f46;
+        }
+
+        .download-card-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .download-file-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .download-file-badge img {
+            width: 18px;
+            height: 18px;
+            filter: invert(1);
+        }
+
+        .download-card-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .download-file-name {
+            font-size: 14px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .download-file-url {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            direction: ltr;
+            text-align: right;
+            margin-top: 2px;
+        }
+
+        .download-file-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .download-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .download-action-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .download-action-btn:hover {
+            background-color: var(--bg-hover);
+            border-color: var(--accent-color);
+        }
+
+        .downloads-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 40px 12px;
+            background-color: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 14px;
+        }
+
+        /* واجهة يوتيوب الداخلية داخل المتصفح */
+        .yt-screen {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            gap: 20px;
+        }
+
+        .yt-screen.active {
+            display: flex;
+        }
+
+        .yt-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .yt-header-title {
+            font-size: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .yt-search-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px 10px;
+            flex: 0 1 420px;
+        }
+
+        .yt-search-form input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            padding: 4px;
+        }
+
+        .yt-search-form button {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .yt-player-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+        }
+
+        .yt-player-box.active {
+            display: flex;
+        }
+
+        .yt-player-frame-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000;
+        }
+
+        .yt-player-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .yt-player-meta {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .yt-player-title {
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .yt-player-channel {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .yt-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .yt-video-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+        }
+
+        .yt-video-card:hover {
+            border-color: var(--accent-color);
+            background-color: var(--bg-tertiary);
+        }
+
+        .yt-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            background-color: #16161a;
+        }
+
+        .yt-card-body {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .yt-card-title {
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .yt-card-channel {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .yt-status-msg {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 24px 12px;
+            background-color: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+        }
+
+        /* نافذة إضافة/تعديل موقع */
+        .site-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 250;
+        }
+
+        .site-modal-overlay.open {
+            display: flex;
+        }
+
+        .site-modal {
+            width: 100%;
+            max-width: 390px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+            text-align: right;
+        }
+
+        .site-modal h3 {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+        }
+
+        .site-modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .site-modal-field label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .site-modal-field input {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .site-modal-field input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .site-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .site-modal-cancel {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 7px 14px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .site-modal-save {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 7px 16px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* إطار عرض المواقع */
+        iframe#browser-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+            background-color: #fff;
+        }
+
+        /* شريط الحالة السفلي */
+        .status-bar {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 4px 16px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #10b981;
+        }
+
+        /* اللوحة الجانبية للسجل */
+        .history-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            z-index: 190;
+        }
+
+        .history-overlay.open {
+            display: block;
+        }
+
+        .history-drawer {
+            position: fixed;
+            top: 0;
+            right: -380px;
+            width: 360px;
+            max-width: 90vw;
+            height: 100vh;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.25s ease;
+        }
+
+        .history-drawer.open {
+            right: 0;
+        }
+
+        .history-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .history-header h2 {
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clear-history-btn,
+        .close-history-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-history-btn:hover {
+            color: #f87171;
+            border-color: #ef4444;
+        }
+
+        .close-history-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-hover);
+        }
+
+        .history-search-box {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-search-box input {
+            width: 100%;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 7px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .history-search-box input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .history-item-info {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .history-item-url {
+            font-size: 13px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .history-item-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .delete-history-item {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .delete-history-item:hover {
+            color: #f87171;
+            background-color: var(--bg-hover);
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 30px 10px;
         }
     </style>
 </head>
 <body>
 
-    <div id="welcome-screen">
-        <div class="welcome-banner">
-            <div class="welcome-text">
-                <center style="display: flex; justify-content: center; gap: 5px; margin-bottom: 10px;">
-                    <img src="https://i.ibb.co/MDrvqgCc/Picsart-26-05-28-22-03-09-928.png" style="width: 50px;">
-                    <img src="https://i.ibb.co/RTTzmNJc/Picsart-26-05-31-10-21-22-114.png" style="width: 50px;">
-                    <img src="https://i.ibb.co/WWTn1304/Picsart-26-05-28-22-27-13-388.png" style="width: 50px;">
-                </center>
-                أهلاً بك في منصتنا للحصول على <b>حساب فري فاير النسخة القديمة 2022 مجاناً</b>!<br><br>
-                نقدم لك هنا بيانات حسابات موثوقة لتستمتع بالنسخة القديمة وتسترجع ذكريات اللعبة الجميلة:<br>
-                <img src="https://images.icon-icons.com/1206/PNG/96/1491254409-truecheckacceptapprove_82933.png" class="check-icon"> <b>حسابات آمنة:</b> تم التحقق من الحسابات بعناية.<br>
-                <img src="https://images.icon-icons.com/4089/PNG/96/money_education_laboratory_planet_finance_launch_missile_startup_spaceship_business_science_astronomy_spacecraft_space_rocket_icon_259588.png" class="rocket-icon"> <b>سهولة الاستخدام:</b> انسخ اسم المستخدم وكلمة المرور مباشرة.<br>
-                <img src="https://images.icon-icons.com/1206/PNG/96/1491254409-truecheckacceptapprove_82933.png" class="check-icon"> <b>مجانية بالكامل:</b> استمتع باللعب دون أي رسوم.<br><br>
-                <img src="https://images.icon-icons.com/2941/PNG/96/danger_triangle_icon_183758.png" class="danger-icon"> <b>نصيحة:</b> حافظ على سرية بيانات حسابك ولا تشاركها مع أحد.<br>
-            </div>
-            <button class="start-btn" onclick="document.getElementById('welcome-screen').style.display='none'">
-                <img src="https://i.ibb.co/Zp089yRX/images-1.jpg" style="width: 37px; height: auto; display: block; border-radius: 4px;">
+    <!-- الشريط العلوي للمتصفح -->
+    <header class="browser-header">
+        <!-- زر السجل مكان كلمة تصفح -->
+        <div class="app-brand">
+            <button type="button" class="history-btn" onclick="toggleHistoryDrawer()" title="السجل">
+                <img src="https://images.icon-icons.com/1206/PNG/96/1491254405-recenttimesearchreloadtime_82966.png" alt="السجل">
             </button>
         </div>
-    </div>
 
-    <header>
-        <h1>
-            CRAFTLAND 
-            <img src="https://i.ibb.co/Zp089yRX/images-1.jpg" width="19" height="19" alt="icon">
-        </h1>
+        <!-- أزرار التنقل -->
+        <div class="nav-controls">
+            <button class="nav-btn" onclick="goBack()" title="رجوع">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="goForward()" title="تقدم">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="reloadPage()" title="تحديث الصفحة">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="goHome()" title="الصفحة الرئيسية">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+            <button class="nav-btn" onclick="openDownloadsView()" title="التحميلات">
+                <img src="https://images.icon-icons.com/1875/PNG/96/download_120262.png" alt="التحميلات">
+            </button>
+        </div>
+
+        <!-- محرك بحث جوجل في الأعلى -->
+        <form class="search-container" onsubmit="handleSearch(event, 'top-search')">
+            <!-- أيقونة جوجل الملونة -->
+            <svg class="google-icon" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <input type="text" id="top-search" class="search-input" placeholder="ابحث في جوجل أو أدخل رابط الموقع..." autocomplete="off">
+            <button type="submit" class="search-icon-btn" title="بحث">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </form>
+
+        <!-- زر فتح في تبويب جديد -->
+        <button type="button" id="top-external-btn" class="external-tab-btn" onclick="openInNewTab()" title="فتح في تبويب جديد">
+            <img src="https://images.icon-icons.com/3205/PNG/96/internet_world_wide_web_www_globe_communication_website_browser_network_connection_icon_195710.png" alt="فتح في تبويب جديد">
+        </button>
+
+        <!-- مؤشر التحميل -->
+        <div id="loading-bar" class="loading-bar">
+            <div class="loading-bar-fill"></div>
+        </div>
     </header>
 
-    <div class="controls">
-        <input type="text" id="search-input" placeholder="ابحث عن اسم المستخدم أو كلمة المرور..." onkeyup="filterContent()">
+    <!-- شريط الاختصارات السريعة -->
+    <div class="bookmarks-bar">
     </div>
 
-    <div class="container">
-        <div class="apps-grid" id="apps-container"></div>
-        <p class="update-notice"></p>
-    </div>
+    <!-- مساحة التصفح الرئيسية -->
+    <main class="viewport-container">
+        <!-- الشاشة الرئيسية -->
+        <div id="home-screen" class="home-screen">
+            <h1 class="home-title"></h1>
+            <p class="home-subtitle"></p>
+            
+            <form class="center-search-box" onsubmit="handleSearch(event, 'center-search')">
+                <svg class="google-icon" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <input type="text" id="center-search" placeholder="اكتب ما تبحث عنه في جوجل..." autocomplete="off">
+            </form>
 
-    <div class="ads-container">
-        <script>
-          atOptions = {
-            'key' : '69ab74afae32c71dfa68f3228b696128',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
-        <script src="https://bauval.org/22/69ab74afae32c71dfa68f3228b696128"></script>
-    </div>
+            <!-- مربعات إضافة المواقع أسفل زر/مربع البحث -->
+            <div id="quick-sites-grid" class="quick-sites-grid"></div>
+        </div>
+
+        <!-- واجهة يوتيوب الداخلية -->
+        <div id="youtube-screen" class="yt-screen">
+            <div class="yt-header-bar">
+                <div class="yt-header-title">
+                    <span>يوتيوب داخل المتصفح</span>
+                </div>
+                <form class="yt-search-form" onsubmit="handleYouTubeInlineSearch(event)">
+                    <input type="text" id="yt-inline-input" placeholder="ابحث في يوتيوب...">
+                    <button type="submit">بحث</button>
+                </form>
+            </div>
+
+            <div id="yt-player-box" class="yt-player-box">
+                <div class="yt-player-frame-wrap">
+                    <iframe id="yt-player-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <div class="yt-player-meta">
+                    <div>
+                        <div id="yt-player-title" class="yt-player-title"></div>
+                        <div id="yt-player-channel" class="yt-player-channel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="yt-results-grid" class="yt-results-grid"></div>
+        </div>
+
+        <!-- واجهة التحميلات الجديدة -->
+        <div id="downloads-screen" class="downloads-screen">
+            <div class="downloads-top-bar">
+                <div class="downloads-title-wrap">
+                    <img src="https://images.icon-icons.com/1875/PNG/96/download_120262.png" alt="التحميلات">
+                    <h2>التحميلات</h2>
+                </div>
+                <div class="downloads-controls">
+                    <button type="button" class="clear-history-btn" onclick="clearDownloads()">حذف الكل</button>
+                    <button type="button" class="close-history-btn" onclick="goHome()">العودة</button>
+                </div>
+            </div>
+            <div class="downloads-search-row">
+                <input type="text" id="downloads-search" placeholder="ابحث في التحميلات..." oninput="renderDownloads()">
+            </div>
+            <div id="downloads-list" class="downloads-list"></div>
+        </div>
+
+        <!-- نافذة إضافة أو تعديل موقع -->
+        <div id="site-modal-overlay" class="site-modal-overlay" onclick="closeSiteModal(event)">
+            <div class="site-modal" onclick="event.stopPropagation()">
+                <h3 id="site-modal-title">إضافة موقع</h3>
+                <div class="site-modal-field">
+                    <label for="site-name-input">اسم الموقع</label>
+                    <input type="text" id="site-name-input" placeholder="مثال: ويكيبيديا">
+                </div>
+                <div class="site-modal-field">
+                    <label for="site-url-input">رابط الموقع</label>
+                    <input type="text" id="site-url-input" placeholder="https://example.com">
+                </div>
+                <div class="site-modal-actions">
+                    <button type="button" class="site-modal-cancel" onclick="closeSiteModal()">إلغاء</button>
+                    <button type="button" class="site-modal-save" onclick="saveSiteSlot()">حفظ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- إطار عرض المواقع -->
+        <iframe id="browser-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </main>
+
+    <!-- شريط الحالة السفلي -->
+    <footer class="status-bar">
+        <div class="status-badge">
+            <span class="dot"></span>
+            <span id="status-text">جاهز للتصفح الآمن</span>
+        </div>
+    </footer>
+
+    <!-- اللوحة الجانبية لعرض السجل -->
+    <div id="history-overlay" class="history-overlay" onclick="toggleHistoryDrawer()"></div>
+    <aside id="history-drawer" class="history-drawer">
+        <div class="history-header">
+            <h2>سجل التصفح</h2>
+            <div class="history-actions">
+                <button type="button" class="clear-history-btn" onclick="clearHistory()">حذف الكل</button>
+                <button type="button" class="close-history-btn" onclick="toggleHistoryDrawer()">✕</button>
+            </div>
+        </div>
+        <div class="history-search-box">
+            <input type="text" id="history-search" placeholder="ابحث في السجل..." oninput="renderHistory()">
+        </div>
+        <div id="history-list" class="history-list"></div>
+    </aside>
 
     <script>
-        let allItems = [];
-        const originalCopyIcon = "https://images.icon-icons.com/935/PNG/96/copy-two-paper-sheets-interface-symbol_icon-icons.com_73283.png";
-        const checkCopyIcon = "https://images.icon-icons.com/1206/PNG/96/1491254409-truecheckacceptapprove_82933.png";
-        
-        const likeIconUrl = "https://emojigraph.org/media/144/apple/smiling-face-with-heart-eyes_1f60d.png";
-        const dislikeIconUrl = "https://emojigraph.org/media/144/apple/face-vomiting_1f92e.png";
+        const homeScreen = document.getElementById('home-screen');
+        const downloadsScreen = document.getElementById('downloads-screen');
+        const youtubeScreen = document.getElementById('youtube-screen');
+        const ytPlayerBox = document.getElementById('yt-player-box');
+        const ytPlayerIframe = document.getElementById('yt-player-iframe');
+        const ytPlayerTitle = document.getElementById('yt-player-title');
+        const ytPlayerChannel = document.getElementById('yt-player-channel');
+        const ytResultsGrid = document.getElementById('yt-results-grid');
+        const ytInlineInput = document.getElementById('yt-inline-input');
+        const browserFrame = document.getElementById('browser-frame');
+        const topSearchInput = document.getElementById('top-search');
+        const statusText = document.getElementById('status-text');
+        const loadingBar = document.getElementById('loading-bar');
+        const topExternalBtn = document.getElementById('top-external-btn');
+        const HISTORY_KEY = 'pro_dark_browser_history';
+        const QUICK_SITES_KEY = 'pro_dark_browser_quick_sites';
+        const DOWNLOADS_KEY = 'pro_dark_browser_downloads';
+        const INITIAL_SITE_SLOTS = 8;
+        const YT_API_KEY = 'AIzaSyDsnzytqXIXVd3J13OG6fM--43yMWXfX7s';
 
-        fetch('items.json')
-            .then(response => response.json())
-            .then(data => {
-                allItems = data;
-                renderItems(allItems);
-                fetchAllReactions();
-            });
+        let currentTargetUrl = '';
+        let frameCheckTimer = null;
+        let editingSlotIndex = null;
 
-        function renderItems(items) {
-            const container = document.getElementById('apps-container');
-            container.innerHTML = '';
-            items.forEach((app, index) => {
-                const uniqueKey = app.id || `item_${index}`;
-                const playerId = app.player_id || app.playerId || "";
-
-                const username = app.username || app.name || "";
-                const password = app.password || app.description || "";
-
-                container.innerHTML += `
-                <div class="app-card" id="card-${index}">
-                    <div class="app-icon">
-                        <div class="game-badge"></div>
-                        <img src="${app.icon}" alt="">
-                    </div>
-                    
-                    <div class="game-info-overlay">
-                        <div class="game-title-row">${username}</div>
-                        ${playerId ? `<div class="player-id-row">ID: ${playerId} <img src="${originalCopyIcon}" class="player-id-copy" id="player-copy-icon-${index}" onclick="copyToClipboard('${playerId}', 'player-copy-icon-${index}')" title="نسخ الآيدي"></div>` : ''}
-                    </div>
-
-                    ${password ? `<p class="app-description">كلمة المرور: ${password}</p>` : ''}
-
-                    <div class="progress-box" id="progress-box-${index}">
-                        <div class="progress-bar-bg"><div class="progress-fill" id="bar-${index}"></div></div>
-                    </div>
-
-                    ${app.code ? `
-                    <div class="cod-container">
-                        <img src="${originalCopyIcon}" class="copy-btn" id="copy-icon-${index}" onclick="copyToClipboard('${app.code}', 'copy-icon-${index}')">
-                        <div class="reactions-group">
-                            <button class="like-btn" onclick="handleReaction('${uniqueKey}',${index}, 'likes')">
-                                <img src="${likeIconUrl}" alt="like">
-                                <span id="likes-count-${index}">0</span>
-                            </button>
-                            <button class="dislike-btn" onclick="handleReaction('${uniqueKey}',${index}, 'dislikes')">
-                                <img src="${dislikeIconUrl}" alt="dislike">
-                                <span id="dislikes-count-${index}">0</span>
-                            </button>
-                        </div>
-                    </div>` : ''}
-                </div>`;
-            });
-            fetchAllReactions();
+        function ensureExpandedSlots(sites) {
+            const list = Array.isArray(sites) ? sites.slice() : [];
+            const baseLength = Math.max(INITIAL_SITE_SLOTS, list.length);
+            while (list.length < baseLength) {
+                list.push(null);
+            }
+            const hasEmptySlot = list.some(item => !item);
+            if (!hasEmptySlot) {
+                list.push(null, null);
+            }
+            return list;
         }
 
-        function filterContent() {
-            applyFilters();
-        }
-
-        function applyFilters() {
-            const searchTerm = document.getElementById('search-input').value.toLowerCase();
-            
-            const filtered = allItems.filter(item => {
-                const username = (item.username || item.name || "").toLowerCase();
-                const password = (item.password || item.description || "").toLowerCase();
-                const itemPlayerId = (item.player_id || item.playerId || "").toLowerCase();
-                const fullText = `${username} ${password} ${itemPlayerId}`;
-
-                return fullText.includes(searchTerm);
-            });
-
-            renderItems(filtered);
-        }
-
-        function copyToClipboard(text, elementId) {
-            navigator.clipboard.writeText(text).then(() => {
-                const iconElement = document.getElementById(elementId);
-                
-                if (iconElement) {
-                    iconElement.src = checkCopyIcon;
-                    setTimeout(() => {
-                        iconElement.src = originalCopyIcon;
-                    }, 2000);
+        function getQuickSites() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(QUICK_SITES_KEY));
+                if (Array.isArray(parsed)) {
+                    return ensureExpandedSlots(parsed);
                 }
+            } catch (e) {}
+            return Array.from({ length: INITIAL_SITE_SLOTS }, () => null);
+        }
+
+        function saveQuickSites(sites) {
+            localStorage.setItem(QUICK_SITES_KEY, JSON.stringify(ensureExpandedSlots(sites)));
+        }
+
+        function normalizeSiteUrl(rawUrl) {
+            const trimmed = (rawUrl || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        function getFaviconUrl(url) {
+            try {
+                const parsed = new URL(url);
+                return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=64`;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function closeAllTileMenus() {
+            document.querySelectorAll('.site-tile-menu.open').forEach(menu => {
+                menu.classList.remove('open');
             });
         }
 
-        function fetchAllReactions() {
-            fetch('https://glitch-ff-4c081-default-rtdb.firebaseio.com/reactions.json')
-                .then(res => res.json())
-                .then(data => {
-                    if (!data) return;
-                    allItems.forEach((app, index) => {
-                        const uniqueKey = app.id || `item_${index}`;
-                        const likesSpan = document.getElementById(`likes-count-${index}`);
-                        const dislikesSpan = document.getElementById(`dislikes-count-${index}`);
-                        
-                        if (data[uniqueKey]) {
-                            if (likesSpan && data[uniqueKey].likes) {
-                                likesSpan.textContent = data[uniqueKey].likes;
-                            }
-                            if (dislikesSpan && data[uniqueKey].dislikes) {
-                                dislikesSpan.textContent = data[uniqueKey].dislikes;
-                            }
-                        }
-                    });
-                }).catch(err => console.error(err));
+        document.addEventListener('click', () => {
+            closeAllTileMenus();
+        });
+
+        function toggleTileMenu(event, index) {
+            event.stopPropagation();
+            const targetMenu = document.getElementById(`site-menu-${index}`);
+            const isAlreadyOpen = targetMenu && targetMenu.classList.contains('open');
+            closeAllTileMenus();
+            if (targetMenu && !isAlreadyOpen) {
+                targetMenu.classList.add('open');
+            }
         }
 
-        function handleReaction(uniqueKey, index, type) {
-            const lastActionDate = localStorage.getItem(`reacted_${uniqueKey}`);
-            const today = new Date().toDateString();
+        function openSiteModal(index) {
+            closeAllTileMenus();
+            editingSlotIndex = index;
+            const sites = getQuickSites();
+            const current = sites[index];
+            document.getElementById('site-modal-title').textContent = current ? 'تعديل الموقع' : 'إضافة موقع';
+            document.getElementById('site-name-input').value = current ? current.name : '';
+            document.getElementById('site-url-input').value = current ? current.url : '';
+            document.getElementById('site-modal-overlay').classList.add('open');
+            setTimeout(() => document.getElementById('site-name-input').focus(), 50);
+        }
 
-            if (lastActionDate === today) {
-                alert("لقد قمت بالتفاعل مع هذا العنصر اليوم بالفعل. يمكنك التفاعل مرة أخرى غداً!");
+        function closeSiteModal() {
+            editingSlotIndex = null;
+            document.getElementById('site-modal-overlay').classList.remove('open');
+        }
+
+        function saveSiteSlot() {
+            if (editingSlotIndex === null) return;
+            const nameInput = document.getElementById('site-name-input').value.trim();
+            const normalizedUrl = normalizeSiteUrl(document.getElementById('site-url-input').value);
+            if (!normalizedUrl) return;
+
+            let displayName = nameInput;
+            if (!displayName) {
+                try {
+                    displayName = new URL(normalizedUrl).hostname.replace(/^www\./, '');
+                } catch (e) {
+                    displayName = normalizedUrl;
+                }
+            }
+
+            const sites = getQuickSites();
+            sites[editingSlotIndex] = {
+                name: displayName,
+                url: normalizedUrl
+            };
+            saveQuickSites(sites);
+            renderQuickSites();
+            closeSiteModal();
+        }
+
+        function removeSiteSlot(index) {
+            closeAllTileMenus();
+            const sites = getQuickSites();
+            sites[index] = null;
+            saveQuickSites(sites);
+            renderQuickSites();
+        }
+
+        function renderQuickSites() {
+            const grid = document.getElementById('quick-sites-grid');
+            if (!grid) return;
+            const sites = getQuickSites();
+
+            grid.innerHTML = sites.map((site, idx) => {
+                if (!site) {
+                    return `
+                        <div class="site-tile">
+                            <div class="site-tile-main" onclick="openSiteModal(${idx})" title="إضافة موقع">
+                                <div class="site-tile-icon">+</div>
+                                <div class="site-tile-info">
+                                    <div class="site-tile-placeholder-line"></div>
+                                    <div class="site-tile-placeholder-line short"></div>
+                                </div>
+                            </div>
+                            <div class="site-tile-more-wrap" onclick="event.stopPropagation()">
+                                <button type="button" class="site-tile-more-btn" onclick="toggleTileMenu(event, ${idx})" title="خيارات">⋮</button>
+                                <div id="site-menu-${idx}" class="site-tile-menu">
+                                    <button type="button" onclick="openSiteModal(${idx})">تعديل</button>
+                                    <button type="button" class="danger" onclick="removeSiteSlot(${idx})">حذف</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const favicon = getFaviconUrl(site.url);
+                const safeName = site.name.replace(/'/g, "\\'");
+                const safeUrl = site.url.replace(/'/g, "\\'");
+
+                return `
+                    <div class="site-tile">
+                        <div class="site-tile-main" onclick="openDirect('${safeUrl}')" title="${safeName} - ${safeUrl}">
+                            <div class="site-tile-icon">
+                                ${favicon ? `<img src="${favicon}" alt="" onerror="this.style.display='none';this.parentNode.textContent='🌐';">` : '🌐'}
+                            </div>
+                            <div class="site-tile-info">
+                                <div class="site-tile-title">${site.name}</div>
+                                <div class="site-tile-url">${site.url}</div>
+                            </div>
+                        </div>
+                        <div class="site-tile-more-wrap" onclick="event.stopPropagation()">
+                            <button type="button" class="site-tile-more-btn" onclick="toggleTileMenu(event, ${idx})" title="خيارات">⋮</button>
+                            <div id="site-menu-${idx}" class="site-tile-menu">
+                                <button type="button" onclick="openSiteModal(${idx})">تعديل</button>
+                                <button type="button" class="danger" onclick="removeSiteSlot(${idx})">حذف</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loadingBar.classList.add('active');
+            } else {
+                loadingBar.classList.remove('active');
+            }
+        }
+
+        function openInNewTab() {
+            const urlToOpen = currentTargetUrl || browserFrame.src;
+            if (!urlToOpen) return;
+            window.open(urlToOpen, '_blank', 'noopener,noreferrer');
+        }
+
+        /* منطق يوتيوب الداخلي بدون مغادرة المتصفح */
+        function isYouTubeRelated(text) {
+            const q = (text || '').trim().toLowerCase();
+            if (!q) return false;
+            return /(youtube\.com|youtu\.be|يوتيوب|يوتوب)/i.test(q);
+        }
+
+        function extractYouTubeVideoId(input) {
+            if (!input) return null;
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+                /[?&]v=([a-zA-Z0-9_-]{11})/
+            ];
+            for (const pattern of patterns) {
+                const match = input.match(pattern);
+                if (match && match[1]) return match[1];
+            }
+            return null;
+        }
+
+        function cleanYouTubeQuery(rawQuery) {
+            return (rawQuery || '')
+                .replace(/https?:\/\/(www\.)?(youtube\.com|youtu\.be)\S*/gi, '')
+                .replace(/(youtube\.com|youtu\.be|يوتيوب|يوتوب)/gi, '')
+                .trim();
+        }
+
+        function showYouTubeScreen() {
+            clearTimeout(frameCheckTimer);
+            homeScreen.style.display = 'none';
+            downloadsScreen.classList.remove('active');
+            browserFrame.style.display = 'none';
+            browserFrame.src = '';
+            youtubeScreen.classList.add('active');
+            topExternalBtn.classList.remove('visible');
+        }
+
+        function playYouTubeVideoInline(videoId, title = 'تشغيل فيديو يوتيوب', channel = '') {
+            if (!videoId) return;
+            showYouTubeScreen();
+            ytPlayerBox.classList.add('active');
+            ytPlayerIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+            ytPlayerTitle.textContent = title;
+            ytPlayerChannel.textContent = channel;
+            const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+            currentTargetUrl = watchUrl;
+            topSearchInput.value = watchUrl;
+            statusText.textContent = `جاري تشغيل الفيديو: ${title}`;
+            addToHistory(watchUrl);
+        }
+
+        function handleYouTubeInlineSearch(event) {
+            event.preventDefault();
+            const query = ytInlineInput.value.trim();
+            if (!query) return;
+            searchYouTubeWithApi(query);
+        }
+
+        async function searchYouTubeWithApi(rawQuery) {
+            showYouTubeScreen();
+            setLoading(true);
+            topSearchInput.value = rawQuery;
+            ytInlineInput.value = cleanYouTubeQuery(rawQuery) || rawQuery;
+
+            const directVideoId = extractYouTubeVideoId(rawQuery);
+            if (directVideoId) {
+                playYouTubeVideoInline(directVideoId, 'فيديو يوتيوب', 'YouTube');
+                setLoading(false);
+            }
+
+            const searchTerms = cleanYouTubeQuery(rawQuery) || rawQuery;
+            statusText.textContent = `جاري البحث في يوتيوب عن: ${searchTerms}`;
+            ytResultsGrid.innerHTML = '<div class="yt-status-msg">جاري تحميل نتائج يوتيوب...</div>';
+
+            try {
+                const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q=${encodeURIComponent(searchTerms)}&key=${encodeURIComponent(YT_API_KEY)}`;
+                const res = await fetch(apiUrl);
+                const data = await res.json();
+
+                if (!res.ok || data.error) {
+                    const errMsg = (data.error && data.error.message) ? data.error.message : 'تعذّر جلب نتائج يوتيوب';
+                    ytResultsGrid.innerHTML = `<div class="yt-status-msg">${errMsg}</div>`;
+                    setLoading(false);
+                    return;
+                }
+
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    ytResultsGrid.innerHTML = '<div class="yt-status-msg">لم يتم العثور على فيديوهات مطابقة</div>';
+                    setLoading(false);
+                    return;
+                }
+
+                ytResultsGrid.innerHTML = items.map(item => {
+                    const vid = (item.id && item.id.videoId) ? item.id.videoId : '';
+                    const snippet = item.snippet || {};
+                    const title = (snippet.title || 'فيديو يوتيوب').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const channel = (snippet.channelTitle || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const thumb = (snippet.thumbnails && (snippet.thumbnails.medium || snippet.thumbnails.default) && (snippet.thumbnails.medium || snippet.thumbnails.default).url) || '';
+                    const safeTitle = title.replace(/'/g, "\\'");
+                    const safeChannel = channel.replace(/'/g, "\\'");
+
+                    return `
+                        <div class="yt-video-card" onclick="playYouTubeVideoInline('${vid}', '${safeTitle}', '${safeChannel}')">
+                            <img class="yt-thumb" src="${thumb}" alt="${title}">
+                            <div class="yt-card-body">
+                                <div class="yt-card-title">${title}</div>
+                                <div class="yt-card-channel">${channel}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (!directVideoId && items[0] && items[0].id && items[0].id.videoId) {
+                    const firstVid = items[0].id.videoId;
+                    const firstTitle = (items[0].snippet && items[0].snippet.title) || 'فيديو يوتيوب';
+                    const firstChannel = (items[0].snippet && items[0].snippet.channelTitle) || '';
+                    ytPlayerBox.classList.add('active');
+                    ytPlayerIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(firstVid)}?rel=0`;
+                    ytPlayerTitle.textContent = firstTitle;
+                    ytPlayerChannel.textContent = firstChannel;
+                }
+
+                addToHistory(`youtube: ${searchTerms}`);
+                setLoading(false);
+            } catch (err) {
+                ytResultsGrid.innerHTML = '<div class="yt-status-msg">حدث خطأ أثناء الاتصال بخدمة يوتيوب</div>';
+                setLoading(false);
+            }
+        }
+
+        /* إدارة التحميلات */
+        function getDownloads() {
+            try {
+                return JSON.parse(localStorage.getItem(DOWNLOADS_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDownloads(items) {
+            localStorage.setItem(DOWNLOADS_KEY, JSON.stringify(items));
+        }
+
+        function extractFileNameFromUrl(url) {
+            try {
+                const parsed = new URL(url);
+                const pathname = parsed.pathname || '';
+                const lastPart = pathname.split('/').filter(Boolean).pop();
+                if (lastPart) {
+                    return decodeURIComponent(lastPart);
+                }
+                return parsed.hostname;
+            } catch (e) {
+                return url || 'ملف محمّل';
+            }
+        }
+
+        function isDownloadableUrl(url) {
+            if (!url) return false;
+            return /\.(zip|rar|7z|tar|gz|pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|mp3|wav|ogg|mp4|mkv|avi|mov|webm|jpg|jpeg|png|gif|webp|svg|apk|exe|msi|dmg|iso|json|xml)(\?|#|$)/i.test(url);
+        }
+
+        function addDownloadRecord(url, customName = '') {
+            if (!url) return;
+            const downloads = getDownloads();
+            const fileName = customName || extractFileNameFromUrl(url);
+            downloads.unshift({
+                name: fileName,
+                url: url,
+                time: new Date().toLocaleString('ar-EG')
+            });
+            saveDownloads(downloads);
+            renderDownloads();
+        }
+
+        function deleteDownloadItem(index) {
+            const downloads = getDownloads();
+            downloads.splice(index, 1);
+            saveDownloads(downloads);
+            renderDownloads();
+        }
+
+        function clearDownloads() {
+            saveDownloads([]);
+            renderDownloads();
+        }
+
+        function openDownloadsView() {
+            clearTimeout(frameCheckTimer);
+            setLoading(false);
+            homeScreen.style.display = 'none';
+            browserFrame.style.display = 'none';
+            youtubeScreen.classList.remove('active');
+            downloadsScreen.classList.add('active');
+            topExternalBtn.classList.remove('visible');
+            statusText.textContent = 'التحميلات';
+            renderDownloads();
+        }
+
+        function triggerRedownload(url, name) {
+            if (!url) return;
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name || '';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            statusText.textContent = `جاري إعادة تحميل: ${name || url}`;
+        }
+
+        function renderDownloads() {
+            const listEl = document.getElementById('downloads-list');
+            if (!listEl) return;
+            const query = (document.getElementById('downloads-search').value || '').trim().toLowerCase();
+            const downloads = getDownloads();
+
+            const matches = downloads
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) =>
+                    (item.name || '').toLowerCase().includes(query) ||
+                    (item.url || '').toLowerCase().includes(query) ||
+                    (item.time || '').toLowerCase().includes(query)
+                );
+
+            if (matches.length === 0) {
+                listEl.innerHTML = '<div class="downloads-empty">لا توجد تحميلات مسجلة من هذا المتصفح حتى الآن</div>';
                 return;
             }
 
-            const countSpan = document.getElementById(`${type}-count-${index}`);
-            if (!countSpan) return;
-            let currentCount = parseInt(countSpan.textContent) || 0;
-            currentCount++;
-            countSpan.textContent = currentCount;
-
-            localStorage.setItem(`reacted_${uniqueKey}`, today);
-
-            fetch(`https://glitch-ff-4c081-default-rtdb.firebaseio.com/reactions/${uniqueKey}/${type}.json`, {
-                method: 'PUT',
-                body: JSON.stringify(currentCount)
-            }).catch(err => console.error(err));
+            listEl.innerHTML = matches.map(({ item, idx }) => {
+                const safeUrl = (item.url || '').replace(/'/g, "\\'");
+                const safeName = (item.name || '').replace(/'/g, "\\'");
+                return `
+                    <div class="download-card">
+                        <div class="download-card-main">
+                            <div class="download-file-badge">
+                                <img src="https://images.icon-icons.com/1875/PNG/96/download_120262.png" alt="ملف">
+                            </div>
+                            <div class="download-card-info">
+                                <div class="download-file-name">${item.name}</div>
+                                <div class="download-file-url">${item.url}</div>
+                                <div class="download-file-meta">${item.time}</div>
+                            </div>
+                        </div>
+                        <div class="download-card-actions">
+                            <button type="button" class="download-action-btn" onclick="triggerRedownload('${safeUrl}', '${safeName}')">تحميل</button>
+                            <button type="button" class="delete-history-item" onclick="deleteDownloadItem(${idx})" title="حذف">🗑</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js", { scope: "./" })
-                    .then((reg) => console.log("Service Worker Registered!", reg.scope))
-                    .catch((err) => console.log("Service Worker Failed:", err));
+        function attachFrameDownloadListener() {
+            try {
+                const doc = browserFrame.contentDocument || browserFrame.contentWindow.document;
+                if (!doc || doc.__downloadHooked) return;
+                doc.__downloadHooked = true;
+                doc.addEventListener('click', (e) => {
+                    const anchor = e.target && e.target.closest ? e.target.closest('a') : null;
+                    if (!anchor || !anchor.href) return;
+                    if (anchor.hasAttribute('download') || isDownloadableUrl(anchor.href)) {
+                        const customName = anchor.getAttribute('download') || extractFileNameFromUrl(anchor.href);
+                        addDownloadRecord(anchor.href, customName);
+                        statusText.textContent = `تم بدء تحميل: ${customName}`;
+                    }
+                }, true);
+            } catch (e) {}
+        }
+
+        function checkFrameBlocked(url) {
+            try {
+                const doc = browserFrame.contentDocument || browserFrame.contentWindow.document;
+                attachFrameDownloadListener();
+                if (!doc || !doc.body || doc.body.innerHTML.trim() === '') {
+                    setLoading(false);
+                    statusText.textContent = `تم الاتصال بـ: ${url}`;
+                    return;
+                }
+                setLoading(false);
+                statusText.textContent = `تم الاتصال بـ: ${url}`;
+            } catch (err) {
+                setLoading(false);
+                statusText.textContent = `تم الاتصال بـ: ${url}`;
+            }
+        }
+
+        browserFrame.addEventListener('load', () => {
+            clearTimeout(frameCheckTimer);
+            const activeUrl = currentTargetUrl || browserFrame.src;
+            if (!activeUrl) {
+                setLoading(false);
+                return;
+            }
+            frameCheckTimer = setTimeout(() => {
+                checkFrameBlocked(activeUrl);
+            }, 900);
+        });
+
+        browserFrame.addEventListener('error', () => {
+            clearTimeout(frameCheckTimer);
+            setLoading(false);
+            statusText.textContent = `تعذّر تحميل: ${currentTargetUrl || browserFrame.src}`;
+        });
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHistory(items) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+        }
+
+        function addToHistory(url) {
+            if (!url) return;
+            const history = getHistory();
+            const filtered = history.filter(item => item.url !== url);
+            filtered.unshift({
+                url,
+                time: new Date().toLocaleString('ar-EG')
             });
+            saveHistory(filtered);
+            renderHistory();
         }
+
+        function deleteHistoryItem(index) {
+            const history = getHistory();
+            history.splice(index, 1);
+            saveHistory(history);
+            renderHistory();
+        }
+
+        function clearHistory() {
+            saveHistory([]);
+            renderHistory();
+        }
+
+        function toggleHistoryDrawer() {
+            const drawer = document.getElementById('history-drawer');
+            const overlay = document.getElementById('history-overlay');
+            drawer.classList.toggle('open');
+            overlay.classList.toggle('open');
+            if (drawer.classList.contains('open')) {
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const query = (document.getElementById('history-search').value || '').trim().toLowerCase();
+            const history = getHistory();
+
+            const matches = history
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => item.url.toLowerCase().includes(query) || item.time.toLowerCase().includes(query));
+
+            if (matches.length === 0) {
+                listEl.innerHTML = '<div class="history-empty">لا توجد عناصر في السجل</div>';
+                return;
+            }
+
+            listEl.innerHTML = matches.map(({ item, idx }) => `
+                <div class="history-item">
+                    <div class="history-item-info" onclick="openFromHistory('${item.url.replace(/'/g, "\\'")}')">
+                        <div class="history-item-url">${item.url}</div>
+                        <div class="history-item-time">${item.time}</div>
+                    </div>
+                    <button type="button" class="delete-history-item" onclick="deleteHistoryItem(${idx})" title="حذف">🗑</button>
+                </div>
+            `).join('');
+        }
+
+        function openFromHistory(url) {
+            topSearchInput.value = url;
+            if (isYouTubeRelated(url)) {
+                searchYouTubeWithApi(url);
+            } else {
+                loadInFrame(url);
+            }
+            toggleHistoryDrawer();
+        }
+
+        // دالة التعامل مع البحث أو إدخال الروابط
+        function handleSearch(event, inputId) {
+            event.preventDefault();
+            const query = document.getElementById(inputId).value.trim();
+            if (!query) return;
+
+            topSearchInput.value = query;
+
+            if (isYouTubeRelated(query)) {
+                searchYouTubeWithApi(query);
+                return;
+            }
+
+            // التحقق مما إذا كان المدخل رابطاً مباشراً
+            const isUrl = /^(http:\/\/|https:\/\/|www\.)/i.test(query) || (query.includes('.') && !query.includes(' '));
+
+            if (isUrl) {
+                let finalUrl = query.startsWith('http') ? query : 'https://' + query;
+                loadInFrame(finalUrl);
+            } else {
+                searchGoogle(query);
+            }
+        }
+
+        // البحث في جوجل
+        function searchGoogle(query) {
+            statusText.textContent = `جاري البحث في جوجل عن: ${query}`;
+            // يفتح نتائج جوجل الفعلية
+            const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+            
+            // محاولة العرض الداخلي عبر صيغة جوجل القابلة للتضمين، أو الفتح في تبويب جديد لضمان عمل جوجل دون حظر
+            const embedGoogleUrl = `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`;
+            currentTargetUrl = googleUrl;
+            loadInFrame(embedGoogleUrl, googleUrl);
+        }
+
+        // تحميل الرابط داخل إطار المتصفح
+        function loadInFrame(url, externalUrl = url) {
+            clearTimeout(frameCheckTimer);
+            homeScreen.style.display = 'none';
+            downloadsScreen.classList.remove('active');
+            youtubeScreen.classList.remove('active');
+            ytPlayerIframe.src = '';
+            browserFrame.style.display = 'block';
+            setLoading(true);
+
+            currentTargetUrl = externalUrl || url;
+            topSearchInput.value = currentTargetUrl;
+            topExternalBtn.classList.add('visible');
+
+            if (isDownloadableUrl(currentTargetUrl)) {
+                addDownloadRecord(currentTargetUrl);
+            }
+
+            browserFrame.src = url;
+            statusText.textContent = `جاري التحميل: ${currentTargetUrl}`;
+            addToHistory(currentTargetUrl);
+
+            frameCheckTimer = setTimeout(() => {
+                try {
+                    const doc = browserFrame.contentDocument || browserFrame.contentWindow.document;
+                    if (doc && doc.body && doc.body.innerHTML.trim() !== '') {
+                        setLoading(false);
+                    }
+                } catch (e) {
+                    setLoading(false);
+                }
+            }, 4500);
+        }
+
+        // فتح رابط مباشر
+        function openDirect(url) {
+            topSearchInput.value = url;
+            if (isYouTubeRelated(url)) {
+                searchYouTubeWithApi(url);
+            } else {
+                loadInFrame(url);
+            }
+        }
+
+        // أزرار التحكم بالمتصفح
+        function goHome() {
+            clearTimeout(frameCheckTimer);
+            setLoading(false);
+            currentTargetUrl = '';
+            topExternalBtn.classList.remove('visible');
+            downloadsScreen.classList.remove('active');
+            youtubeScreen.classList.remove('active');
+            ytPlayerIframe.src = '';
+            browserFrame.style.display = 'none';
+            browserFrame.src = '';
+            homeScreen.style.display = 'flex';
+            topSearchInput.value = '';
+            statusText.textContent = 'الصفحة الرئيسية';
+        }
+
+        function reloadPage() {
+            if (youtubeScreen.classList.contains('active')) {
+                const q = ytInlineInput.value.trim() || topSearchInput.value.trim();
+                if (q) searchYouTubeWithApi(q);
+                return;
+            }
+            if (browserFrame.style.display === 'block' && browserFrame.src) {
+                setLoading(true);
+                browserFrame.src = browserFrame.src;
+                statusText.textContent = 'تم تحديث الصفحة';
+            }
+        }
+
+        function goBack() {
+            try {
+                browserFrame.contentWindow.history.back();
+            } catch (e) {
+                goHome();
+            }
+        }
+
+        function goForward() {
+            try {
+                browserFrame.contentWindow.history.forward();
+            } catch (e) {
+                statusText.textContent = 'لا توجد صفحة تالية';
+            }
+        }
+
+        renderQuickSites();
+        renderHistory();
+        renderDownloads();
     </script>
 </body>
 </html>
